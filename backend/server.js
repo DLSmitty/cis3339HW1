@@ -24,12 +24,31 @@ async function startServer() {
     const db = client.db(DB_NAME)
     const students = db.collection('students')
     const courses = db.collection('courses')
+    const enrollments = db.collection('enrollments')
 
-    // Enforce unique student and course IDs in MongoDB.
+    // Enforce unique IDs and prevent duplicate student-course enrollments.
     await students.createIndex({ id: 1 }, { unique: true })
     await courses.createIndex({ courseId: 1 }, { unique: true })
+    await enrollments.createIndex(
+      { studentId: 1, courseId: 1 },
+      { unique: true },
+    )
 
     // Student routes
+
+    app.get('/students', async (_req, res) => {
+      try {
+        const allStudents = await students
+          .find({}, { projection: { _id: 0 } })
+          .sort({ name: 1 })
+          .toArray()
+
+        return res.json(allStudents)
+      } catch (error) {
+        console.error('Error listing students:', error)
+        return res.status(500).json({ error: 'Could not load students.' })
+      }
+    })
 
     app.post('/find-student', async (req, res) => {
       const name = req.body?.name?.trim()
@@ -39,7 +58,10 @@ async function startServer() {
       }
 
       try {
-        const student = await students.findOne({ name })
+        const student = await students.findOne(
+          { name },
+          { projection: { _id: 0 } },
+        )
 
         if (!student) {
           return res.status(404).json({ error: 'Student not found.' })
@@ -56,7 +78,7 @@ async function startServer() {
       const { name, id, phone, zip } = req.body || {}
 
       if (![name, id, phone, zip].every(
-        (value) => typeof value === 'string' && value.trim()
+        (value) => typeof value === 'string' && value.trim(),
       )) {
         return res.status(400).json({
           error: 'All fields (name, id, phone, zip) are required.',
@@ -177,6 +199,97 @@ async function startServer() {
       }
     })
 
+    // Enrollment routes
+
+    app.post('/enrollments', async (req, res) => {
+      const { studentId, courseId } = req.body || {}
+
+      if (
+        typeof studentId !== 'string' || !studentId.trim() ||
+        typeof courseId !== 'string' || !courseId.trim()
+      ) {
+        return res.status(400).json({
+          error: 'Student and course are required.',
+        })
+      }
+
+      const enrollment = {
+        studentId: studentId.trim(),
+        courseId: courseId.trim(),
+      }
+
+      try {
+        const [student, course] = await Promise.all([
+          students.findOne({ id: enrollment.studentId }),
+          courses.findOne({ courseId: enrollment.courseId }),
+        ])
+
+        if (!student) {
+          return res.status(404).json({ error: 'Student not found.' })
+        }
+
+        if (!course) {
+          return res.status(404).json({ error: 'Course not found.' })
+        }
+
+        await enrollments.insertOne(enrollment)
+
+        return res.status(201).json({
+          message: 'Student enrolled successfully.',
+        })
+      } catch (error) {
+        if (error.code === 11000) {
+          return res.status(409).json({
+            error: 'This student is already enrolled in this course.',
+          })
+        }
+
+        console.error('Error creating enrollment:', error)
+        return res.status(500).json({
+          error: 'Could not create enrollment.',
+        })
+      }
+    })
+
+    app.get('/courses/:courseId/students', async (req, res) => {
+      const courseId = req.params.courseId?.trim()
+
+      if (!courseId) {
+        return res.status(400).json({ error: 'Course ID is required.' })
+      }
+
+      try {
+        const course = await courses.findOne({ courseId })
+
+        if (!course) {
+          return res.status(404).json({ error: 'Course not found.' })
+        }
+
+        const enrolledStudents = await enrollments.aggregate([
+          { $match: { courseId } },
+          {
+            $lookup: {
+              from: 'students',
+              localField: 'studentId',
+              foreignField: 'id',
+              as: 'student',
+            },
+          },
+          { $unwind: '$student' },
+          { $replaceRoot: { newRoot: '$student' } },
+          { $project: { _id: 0 } },
+          { $sort: { name: 1 } },
+        ]).toArray()
+
+        return res.json(enrolledStudents)
+      } catch (error) {
+        console.error('Error listing enrolled students:', error)
+        return res.status(500).json({
+          error: 'Could not load students for this course.',
+        })
+      }
+    })
+
     app.listen(PORT, () => {
       console.log(`Server is running on http://localhost:${PORT}`)
     })
@@ -187,4 +300,3 @@ async function startServer() {
 }
 
 startServer()
-
