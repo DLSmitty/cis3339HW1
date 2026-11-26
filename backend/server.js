@@ -23,9 +23,13 @@ async function startServer() {
 
     const db = client.db(DB_NAME)
     const students = db.collection('students')
+    const courses = db.collection('courses')
 
-    // MongoDB enforces unique student IDs, including concurrent requests.
+    // Enforce unique student and course IDs in MongoDB.
     await students.createIndex({ id: 1 }, { unique: true })
+    await courses.createIndex({ courseId: 1 }, { unique: true })
+
+    // Student routes
 
     app.post('/find-student', async (req, res) => {
       const name = req.body?.name?.trim()
@@ -103,6 +107,76 @@ async function startServer() {
       }
     })
 
+    // Course routes
+
+    app.post('/add-course', async (req, res) => {
+      const { courseId, courseName } = req.body || {}
+
+      if (
+        typeof courseId !== 'string' || !courseId.trim() ||
+        typeof courseName !== 'string' || !courseName.trim()
+      ) {
+        return res.status(400).json({
+          error: 'Course ID and course name are required.',
+        })
+      }
+
+      const newCourse = {
+        courseId: courseId.trim(),
+        courseName: courseName.trim(),
+      }
+
+      try {
+        await courses.insertOne(newCourse)
+        return res.status(201).json(newCourse)
+      } catch (error) {
+        if (error.code === 11000) {
+          return res.status(409).json({ error: 'Course ID already exists.' })
+        }
+
+        console.error('Error adding course:', error)
+        return res.status(500).json({ error: 'Internal server error.' })
+      }
+    })
+
+    app.get('/courses', async (_req, res) => {
+      try {
+        const allCourses = await courses
+          .find({}, { projection: { _id: 0 } })
+          .sort({ courseId: 1 })
+          .toArray()
+
+        return res.json(allCourses)
+      } catch (error) {
+        console.error('Error listing courses:', error)
+        return res.status(500).json({ error: 'Could not load courses.' })
+      }
+    })
+
+    app.delete('/courses/:courseId', async (req, res) => {
+      const courseId = req.params.courseId?.trim()
+
+      if (!courseId) {
+        return res.status(400).json({ error: 'Course ID is required.' })
+      }
+
+      try {
+        const result = await courses.findOneAndDelete({ courseId })
+
+        if (!result) {
+          return res.status(404).json({ error: 'Course not found.' })
+        }
+
+        return res.json({
+          message: 'Course deleted successfully.',
+          course: result,
+        })
+      } catch (error) {
+        console.error('Error deleting course:', error)
+        return res.status(500).json({ error: 'Could not delete course.' })
+      }
+    })
+
     app.listen(PORT, () => {
       console.log(`Server is running on http://localhost:${PORT}`)
     })
@@ -113,3 +187,4 @@ async function startServer() {
 }
 
 startServer()
+
