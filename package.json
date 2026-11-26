@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "mongodb": "^7.9.1",
     "pinia": "^4.1.0"
   }
 }
