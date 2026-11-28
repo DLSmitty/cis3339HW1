@@ -24,8 +24,8 @@ export const useCoursesStore = defineStore('courses', () => {
     success.value = ''
   }
 
-  async function loadCourses() {
-    clearMessages()
+  async function loadCourses({ preserveMessages = false } = {}) {
+    if (!preserveMessages) clearMessages()
     loading.value = true
 
     try {
@@ -33,6 +33,7 @@ export const useCoursesStore = defineStore('courses', () => {
       if (!response.ok) throw new Error(await errorMessage(response))
       courses.value = await response.json()
     } catch (err) {
+      success.value = ''
       error.value = err instanceof Error
         ? err.message
         : 'Could not load courses.'
@@ -60,7 +61,7 @@ export const useCoursesStore = defineStore('courses', () => {
       if (!response.ok) throw new Error(await errorMessage(response))
 
       success.value = 'Course added successfully.'
-      await loadCourses()
+      await loadCourses({ preserveMessages: true })
       return true
     } catch (err) {
       error.value = err instanceof Error
@@ -85,7 +86,7 @@ export const useCoursesStore = defineStore('courses', () => {
       if (!response.ok) throw new Error(await errorMessage(response))
 
       success.value = 'Course deleted successfully.'
-      await loadCourses()
+      await loadCourses({ preserveMessages: true })
       return true
     } catch (err) {
       error.value = err instanceof Error

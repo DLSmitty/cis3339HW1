@@ -1,5 +1,7 @@
 <script setup>
 import { onMounted, reactive } from 'vue'
+import FeedbackMessage from '@/components/FeedbackMessage.vue'
+import SectionCard from '@/components/SectionCard.vue'
 import { useCoursesStore } from '@/stores/courses'
 
 const store = useCoursesStore()
@@ -44,19 +46,23 @@ async function handleDeleteCourse(course) {
       Create and manage the courses available for student enrollment.
     </p>
 
-    <p v-if="store.loading" class="feedback feedback-loading" role="status">
-      Please wait…
-    </p>
-    <p v-if="store.error" class="feedback feedback-error" role="alert">
-      {{ store.error }}
-    </p>
-    <p v-if="store.success" class="feedback feedback-success" role="status">
-      {{ store.success }}
-    </p>
+    <FeedbackMessage
+      v-if="store.loading"
+      type="loading"
+      message="Please wait…"
+    />
+    <FeedbackMessage
+      v-if="store.error"
+      type="error"
+      :message="store.error"
+    />
+    <FeedbackMessage
+      v-if="store.success"
+      type="success"
+      :message="store.success"
+    />
 
-    <section>
-      <h2>Add a course</h2>
-
+    <SectionCard title="Add a course">
       <form @submit.prevent="handleAddCourse">
         <label for="course-id">Course ID</label>
         <input id="course-id" v-model="form.courseId" required />
@@ -66,11 +72,9 @@ async function handleDeleteCourse(course) {
 
         <button type="submit" :disabled="store.loading">Add course</button>
       </form>
-    </section>
+    </SectionCard>
 
-    <section>
-      <h2>All courses</h2>
-
+    <SectionCard title="All courses">
       <button
         type="button"
         class="button-secondary"
@@ -80,13 +84,11 @@ async function handleDeleteCourse(course) {
         Refresh
       </button>
 
-      <p
+      <FeedbackMessage
         v-if="!store.loading && !store.error && store.courses.length === 0"
-        class="empty-state"
-        role="status"
-      >
-        No courses found.
-      </p>
+        type="empty"
+        message="No courses found."
+      </FeedbackMessage>
 
       <div v-else-if="store.courses.length" class="table-wrapper">
         <table>
@@ -115,6 +117,6 @@ async function handleDeleteCourse(course) {
           </tbody>
         </table>
       </div>
-    </section>
+    </SectionCard>
   </main>
 </template>

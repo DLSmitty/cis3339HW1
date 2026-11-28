@@ -1,5 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
+import FeedbackMessage from '@/components/FeedbackMessage.vue'
+import SectionCard from '@/components/SectionCard.vue'
 import { useEnrollmentsStore } from '@/stores/enrollments'
 
 const store = useEnrollmentsStore()
@@ -40,19 +42,23 @@ async function handleCourseSelection() {
       Enroll a student in a course and view each course roster.
     </p>
 
-    <p v-if="store.loading" class="feedback feedback-loading" role="status">
-      Please wait…
-    </p>
-    <p v-if="store.error" class="feedback feedback-error" role="alert">
-      {{ store.error }}
-    </p>
-    <p v-if="store.success" class="feedback feedback-success" role="status">
-      {{ store.success }}
-    </p>
+    <FeedbackMessage
+      v-if="store.loading"
+      type="loading"
+      message="Please wait…"
+    />
+    <FeedbackMessage
+      v-if="store.error"
+      type="error"
+      :message="store.error"
+    />
+    <FeedbackMessage
+      v-if="store.success"
+      type="success"
+      :message="store.success"
+    />
 
-    <section>
-      <h2>Enroll a student</h2>
-
+    <SectionCard title="Enroll a student">
       <form @submit.prevent="handleEnroll">
         <label for="student-select">Student</label>
         <select
@@ -93,25 +99,19 @@ async function handleCourseSelection() {
         </button>
       </form>
 
-      <p
+      <FeedbackMessage
         v-if="!store.loading && !store.error && store.students.length === 0"
-        class="empty-state"
-        role="status"
-      >
-        Add a student before creating an enrollment.
-      </p>
-      <p
+        type="empty"
+        message="Add a student before creating an enrollment."
+      />
+      <FeedbackMessage
         v-if="!store.loading && !store.error && store.courses.length === 0"
-        class="empty-state"
-        role="status"
-      >
-        Add a course before creating an enrollment.
-      </p>
-    </section>
+        type="empty"
+        message="Add a course before creating an enrollment."
+      />
+    </SectionCard>
 
-    <section>
-      <h2>Students enrolled in a course</h2>
-
+    <SectionCard title="Students enrolled in a course">
       <label for="list-course-select">Course</label>
       <select
         id="list-course-select"
@@ -129,12 +129,12 @@ async function handleCourseSelection() {
         </option>
       </select>
 
-      <p v-if="selectedListCourseId && !store.loading &&
-        store.enrolledStudents.length === 0"
-        class="empty-state"
-        role="status">
-        No students are enrolled in this course.
-      </p>
+      <FeedbackMessage
+        v-if="selectedListCourseId && !store.loading && !store.error &&
+          store.enrolledStudents.length === 0"
+        type="empty"
+        message="No students are enrolled in this course."
+      />
 
       <ul
         v-if="store.enrolledStudents.length"
@@ -147,6 +147,6 @@ async function handleCourseSelection() {
           {{ student.name }} — {{ student.id }} — {{ student.phone }}
         </li>
       </ul>
-    </section>
+    </SectionCard>
   </main>
 </template>

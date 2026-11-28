@@ -1,5 +1,7 @@
 <script setup>
 import { reactive, ref } from 'vue'
+import FeedbackMessage from '@/components/FeedbackMessage.vue'
+import SectionCard from '@/components/SectionCard.vue'
 import { useStudentsStore } from '@/stores/students'
 
 const students = useStudentsStore()
@@ -57,18 +59,23 @@ async function handleAdd() {
       Find student records or add a new student to your directory.
     </p>
 
-    <p v-if="students.loading" class="feedback feedback-loading" role="status">
-      Working…
-    </p>
-    <p v-if="students.error" class="feedback feedback-error" role="alert">
-      {{ students.error }}
-    </p>
-    <p v-if="students.success" class="feedback feedback-success" role="status">
-      {{ students.success }}
-    </p>
+    <FeedbackMessage
+      v-if="students.loading"
+      type="loading"
+      message="Working…"
+    />
+    <FeedbackMessage
+      v-if="students.error"
+      type="error"
+      :message="students.error"
+    />
+    <FeedbackMessage
+      v-if="students.success"
+      type="success"
+      :message="students.success"
+    />
 
-    <section aria-labelledby="search-heading">
-      <h2 id="search-heading">Find a student</h2>
+    <SectionCard title="Find a student" heading-id="search-heading">
       <form @submit.prevent="handleSearch">
         <label for="student-name">Name</label>
         <input
@@ -112,10 +119,9 @@ async function handleAdd() {
           </tbody>
         </table>
       </div>
-    </section>
+    </SectionCard>
 
-    <section aria-labelledby="add-heading">
-      <h2 id="add-heading">Add a student</h2>
+    <SectionCard title="Add a student" heading-id="add-heading">
       <form @submit.prevent="handleAdd">
         <label for="add-name">Name</label>
         <input id="add-name" v-model="newStudent.name" required />
@@ -131,6 +137,6 @@ async function handleAdd() {
 
         <button type="submit" :disabled="students.loading">Add student</button>
       </form>
-    </section>
+    </SectionCard>
   </main>
 </template>
