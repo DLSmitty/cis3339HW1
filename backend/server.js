@@ -1,3 +1,4 @@
+require('dotenv').config()
 const express = require('express')
 const cors = require('cors')
 const { MongoClient } = require('mongodb')
@@ -17,11 +18,73 @@ if (!MONGODB_URI) {
 
 const client = new MongoClient(MONGODB_URI)
 
+async function ensureCollection(db, name, validator) {
+  const exists = await db
+    .listCollections({ name }, { nameOnly: true })
+    .hasNext()
+
+  if (!exists) {
+    await db.createCollection(name, {
+      validator,
+      validationLevel: 'strict',
+      validationAction: 'error',
+    })
+    return
+  }
+
+  await db.command({
+    collMod: name,
+    validator,
+    validationLevel: 'strict',
+    validationAction: 'error',
+  })
+}
+
 async function startServer() {
   try {
     await client.connect()
 
     const db = client.db(DB_NAME)
+
+    const studentValidator = {
+      $jsonSchema: {
+        bsonType: 'object',
+        required: ['name', 'id', 'phone', 'zip'],
+        properties: {
+          name: { bsonType: 'string', minLength: 1 },
+          id: { bsonType: 'string', minLength: 1 },
+          phone: { bsonType: 'string', minLength: 1 },
+          zip: { bsonType: 'string', minLength: 1 },
+        },
+      },
+    }
+
+    const courseValidator = {
+      $jsonSchema: {
+        bsonType: 'object',
+        required: ['courseId', 'courseName'],
+        properties: {
+          courseId: { bsonType: 'string', minLength: 1 },
+          courseName: { bsonType: 'string', minLength: 1 },
+        },
+      },
+    }
+
+    const enrollmentValidator = {
+      $jsonSchema: {
+        bsonType: 'object',
+        required: ['studentId', 'courseId'],
+        properties: {
+          studentId: { bsonType: 'string', minLength: 1 },
+          courseId: { bsonType: 'string', minLength: 1 },
+        },
+      },
+    }
+
+    await ensureCollection(db, 'students', studentValidator)
+    await ensureCollection(db, 'courses', courseValidator)
+    await ensureCollection(db, 'enrollments', enrollmentValidator)
+
     const students = db.collection('students')
     const courses = db.collection('courses')
     const enrollments = db.collection('enrollments')
