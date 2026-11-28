@@ -41,21 +41,20 @@ You can use AI development tools, such as Visual Studio Code with GitHub Copilot
 
 Before making changes, review the existing files in `backend/` and `frontend/` and run the starter application.
 
-### Run the Backend
+### Run the Completed Application
+
+Start MongoDB Community Edition locally, then run these commands from the repository root:
 
 ```bash
-cd backend
 npm install
-node server.js
+npm run build
+npm start
 ```
 
-The starter server runs at `http://localhost:3000`.
-
-### Review the Frontend
-
-Open the files in `frontend/` and identify how the current pages call the backend. The starter frontend uses plain HTML and JavaScript; it is provided only as the starting point for your Vue migration.
-
-Verify the existing student search and add functionality before you begin. This gives you a known baseline for testing the migrated application.
+Open [http://localhost:3000](http://localhost:3000). Express serves the Vue production
+build from `frontend/dist`; do not open the legacy HTML files directly. The root
+`.env` file configures MongoDB at `mongodb://127.0.0.1:27017/cis3339_homework1`.
+Set `PORT` or `MONGODB_URI` in `.env` only if your local setup differs.
 
 ---
 
@@ -322,4 +321,3 @@ Your work will be evaluated for:
 - code organization and maintainability;
 - required interface quality and accessibility; and
 - clear documentation and user experience.
-

@@ -4,9 +4,9 @@
       <h1>Student Management System</h1>
 
       <nav aria-label="Main navigation">
-        <RouterLink to="/students">Students</RouterLink>
-        <RouterLink to="/courses">Courses</RouterLink>
-        <RouterLink to="/enrollments">Enrollments</RouterLink>
+        <RouterLink to="/app/students">Students</RouterLink>
+        <RouterLink to="/app/courses">Courses</RouterLink>
+        <RouterLink to="/app/enrollments">Enrollments</RouterLink>
       </nav>
     </header>
 
