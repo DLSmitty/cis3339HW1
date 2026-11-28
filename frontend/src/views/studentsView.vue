@@ -53,10 +53,19 @@ async function handleAdd() {
 <template>
   <main>
     <h1>Students</h1>
+    <p class="page-intro">
+      Find student records or add a new student to your directory.
+    </p>
 
-    <p v-if="students.loading" role="status">Working…</p>
-    <p v-if="students.error" role="alert">{{ students.error }}</p>
-    <p v-if="students.success" role="status">{{ students.success }}</p>
+    <p v-if="students.loading" class="feedback feedback-loading" role="status">
+      Working…
+    </p>
+    <p v-if="students.error" class="feedback feedback-error" role="alert">
+      {{ students.error }}
+    </p>
+    <p v-if="students.success" class="feedback feedback-success" role="status">
+      {{ students.success }}
+    </p>
 
     <section aria-labelledby="search-heading">
       <h2 id="search-heading">Find a student</h2>
@@ -72,34 +81,37 @@ async function handleAdd() {
         <button type="submit" :disabled="students.loading">Search</button>
       </form>
 
-      <table v-if="students.student">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>ID</th>
-            <th>Phone</th>
-            <th>ZIP</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>{{ students.student.name }}</td>
-            <td>{{ students.student.id }}</td>
-            <td>{{ students.student.phone }}</td>
-            <td>{{ students.student.zip }}</td>
-            <td>
-              <button
-                type="button"
-                :disabled="students.loading"
-                @click="handleDelete"
-              >
-                Delete
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-if="students.student" class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>ID</th>
+              <th>Phone</th>
+              <th>ZIP</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{{ students.student.name }}</td>
+              <td>{{ students.student.id }}</td>
+              <td>{{ students.student.phone }}</td>
+              <td>{{ students.student.zip }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="button-danger"
+                  :disabled="students.loading"
+                  @click="handleDelete"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section aria-labelledby="add-heading">

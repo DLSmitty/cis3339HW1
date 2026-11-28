@@ -39,11 +39,20 @@ async function handleDeleteCourse(course) {
 
 <template>
   <main>
-    <h1>Course Management</h1>
+    <h1>Courses</h1>
+    <p class="page-intro">
+      Create and manage the courses available for student enrollment.
+    </p>
 
-    <p v-if="store.loading" role="status">Please wait…</p>
-    <p v-if="store.error" role="alert">{{ store.error }}</p>
-    <p v-if="store.success" role="status">{{ store.success }}</p>
+    <p v-if="store.loading" class="feedback feedback-loading" role="status">
+      Please wait…
+    </p>
+    <p v-if="store.error" class="feedback feedback-error" role="alert">
+      {{ store.error }}
+    </p>
+    <p v-if="store.success" class="feedback feedback-success" role="status">
+      {{ store.success }}
+    </p>
 
     <section>
       <h2>Add a course</h2>
@@ -64,40 +73,48 @@ async function handleDeleteCourse(course) {
 
       <button
         type="button"
+        class="button-secondary"
         :disabled="store.loading"
         @click="store.loadCourses"
       >
         Refresh
       </button>
 
-      <p v-if="!store.loading && store.courses.length === 0">
+      <p
+        v-if="!store.loading && !store.error && store.courses.length === 0"
+        class="empty-state"
+        role="status"
+      >
         No courses found.
       </p>
 
-      <table v-else-if="store.courses.length">
-        <thead>
-          <tr>
-            <th>Course ID</th>
-            <th>Course name</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="course in store.courses" :key="course.courseId">
-            <td>{{ course.courseId }}</td>
-            <td>{{ course.courseName }}</td>
-            <td>
-              <button
-                type="button"
-                :disabled="store.loading"
-                @click="handleDeleteCourse(course)"
-              >
-                Delete
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-else-if="store.courses.length" class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Course ID</th>
+              <th>Course name</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="course in store.courses" :key="course.courseId">
+              <td>{{ course.courseId }}</td>
+              <td>{{ course.courseName }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="button-danger"
+                  :disabled="store.loading"
+                  @click="handleDeleteCourse(course)"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </main>
 </template>
