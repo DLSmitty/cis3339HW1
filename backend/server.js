@@ -176,15 +176,18 @@ async function startServer() {
       }
 
       try {
-        const result = await students.findOneAndDelete({ name })
+        const student = await students.findOne({ name })
 
-        if (!result) {
+        if (!student) {
           return res.status(404).json({ error: 'Student not found.' })
         }
 
+        await enrollments.deleteMany({ studentId: student.id })
+        await students.deleteOne({ _id: student._id })
+
         return res.json({
           message: 'Student deleted successfully.',
-          student: result,
+          student,
         })
       } catch (error) {
         console.error('Error deleting student:', error)
@@ -246,15 +249,18 @@ async function startServer() {
       }
 
       try {
-        const result = await courses.findOneAndDelete({ courseId })
+        const course = await courses.findOne({ courseId })
 
-        if (!result) {
+        if (!course) {
           return res.status(404).json({ error: 'Course not found.' })
         }
 
+        await enrollments.deleteMany({ courseId })
+        await courses.deleteOne({ _id: course._id })
+
         return res.json({
           message: 'Course deleted successfully.',
-          course: result,
+          course,
         })
       } catch (error) {
         console.error('Error deleting course:', error)
