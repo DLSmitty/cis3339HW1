@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import StudentsView from '@/views/StudentsView.vue'
-import CoursesView from '@/views/CoursesView.vue'
-import EnrollmentsView from '@/views/EnrollmentsView.vue'
+import StudentsView from '@/views/studentsView.vue'
+import CoursesView from '@/views/coursesView.vue'
+import EnrollmentsView from '@/views/enrollmentView.vue'
 
 const router = createRouter({
   history: createWebHistory(),

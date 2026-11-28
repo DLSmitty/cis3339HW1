@@ -1,6 +1,15 @@
 {
+  "scripts": {
+    "build": "vite build --config frontend/vite.config.mjs"
+  },
   "dependencies": {
     "mongodb": "^7.9.1",
-    "pinia": "^4.1.0"
+    "pinia": "^4.1.0",
+    "vue": "^3.5.46",
+    "vue-router": "^5.5.3"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.11",
+    "vite": "^8.4.0"
   }
 }
