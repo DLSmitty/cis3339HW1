@@ -6,10 +6,10 @@ import EnrollmentsView from '@/views/enrollmentView.vue'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', redirect: '/students' },
-    { path: '/students', component: StudentsView },
-    { path: '/courses', component: CoursesView },
-    { path: '/enrollments', component: EnrollmentsView },
+    { path: '/', redirect: '/app/students' },
+    { path: '/app/students', component: StudentsView },
+    { path: '/app/courses', component: CoursesView },
+    { path: '/app/enrollments', component: EnrollmentsView },
   ],
 })
 

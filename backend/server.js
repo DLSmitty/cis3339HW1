@@ -1,11 +1,14 @@
 require('dotenv').config()
 const express = require('express')
 const cors = require('cors')
+const path = require('node:path')
 const { MongoClient } = require('mongodb')
 
 const app = express()
 app.use(cors())
 app.use(express.json())
+const frontendDist = path.resolve(__dirname, '../frontend/dist')
+app.use(express.static(frontendDist))
 
 const PORT = process.env.PORT || 3000
 const MONGODB_URI = process.env.MONGODB_URI
@@ -357,6 +360,10 @@ async function startServer() {
           error: 'Could not load students for this course.',
         })
       }
+    })
+
+    app.get(/^\/app(?:\/.*)?$/, (_req, res) => {
+      res.sendFile(path.join(frontendDist, 'index.html'))
     })
 
     app.listen(PORT, () => {
