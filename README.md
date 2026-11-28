@@ -26,10 +26,62 @@ After completing this assignment, you should be able to:
 
 ## Prerequisites
 
-- Node.js and npm
-- MongoDB Community Edition running locally
+- Node.js 20.19+ (or 22.12+) and npm
+- MongoDB Community Edition installed locally
 - A modern web browser
-- Basic knowledge of JavaScript, Vue, Node.js, Express, REST APIs, and MongoDB
+
+Install MongoDB Community Edition for your operating system using the
+[official MongoDB installation guide](https://www.mongodb.com/docs/manual/installation/).
+The application expects MongoDB to accept local connections at
+`127.0.0.1:27017`.
+
+### Start MongoDB Community Edition
+
+Start the MongoDB service before starting the application:
+
+**Ubuntu or Linux Mint (systemd):**
+
+```bash
+sudo systemctl start mongod
+sudo systemctl status mongod
+```
+
+To start it automatically after reboot:
+
+```bash
+sudo systemctl enable mongod
+```
+
+**macOS (Homebrew installation):**
+
+```bash
+brew services start mongodb-community@8.0
+```
+
+**Windows (MongoDB installed as a service; run PowerShell as Administrator):**
+
+```powershell
+Start-Service MongoDB
+Get-Service MongoDB
+```
+
+If MongoDB is installed without a service, create a data directory and run
+`mongod --dbpath <data-directory> --bind_ip 127.0.0.1 --port 27017` in a
+separate terminal, replacing `<data-directory>` with a writable local folder.
+
+### Environment variables
+
+The root `.env` file is included and configured for local MongoDB:
+
+| Variable | Required | Default/configured value | Purpose |
+|---|---|---|---|
+| `MONGODB_URI` | Yes | `mongodb://127.0.0.1:27017/cis3339_homework1` | Local MongoDB connection string |
+| `MONGODB_DB_NAME` | No | `cis3339_homework1` in `.env` | Database name |
+| `PORT` | No | `3000` | Express server port |
+
+No MongoDB username, password, cloud account, or manual database creation is
+required. The backend creates its collections, validators, and indexes at
+startup.
 
 ## AI Tools
 
@@ -41,9 +93,10 @@ You can use AI development tools, such as Visual Studio Code with GitHub Copilot
 
 Before making changes, review the existing files in `backend/` and `frontend/` and run the starter application.
 
-### Run the Completed Application
+### Install, build, and run the completed application
 
-Start MongoDB Community Edition locally, then run these commands from the repository root:
+With MongoDB running, execute the following commands from the repository root.
+The single root installation installs both frontend and backend dependencies:
 
 ```bash
 npm install
@@ -51,10 +104,10 @@ npm run build
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Express serves the Vue production
-build from `frontend/dist`; do not open the legacy HTML files directly. The root
-`.env` file configures MongoDB at `mongodb://127.0.0.1:27017/cis3339_homework1`.
-Set `PORT` or `MONGODB_URI` in `.env` only if your local setup differs.
+Open **[http://localhost:3000](http://localhost:3000)** in a browser. Express
+serves the Vue production build from `frontend/dist`, including refreshed Vue
+Router pages; do not open the legacy frontend HTML files directly. Edit the
+root `.env` file only if your MongoDB connection, database name, or port differs.
 
 ---
 
